@@ -10,7 +10,7 @@ In plain words: you choose an origin, a destination, a date, and a departure tim
 
 > "If I leave at this time, which route is less likely to be uncomfortable or risky because of sun glare?"
 
-The repository is prepared for local use and for deployment on Streamlit Community Cloud.
+The repository documents local use and optional Streamlit Community Cloud deployment; this README does not confirm that a live deployment is currently available.
 
 ## Why This Repo Exists
 
@@ -114,45 +114,66 @@ This makes the app more precise than a pure text-input workflow because the fina
 
 This project targets Python `3.11+`.
 
-1. Create the virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-2. Activate it:
-
 Windows PowerShell:
 
 ```powershell
+git clone https://github.com/DOKOS-TAYOS/Sun-Glare-Aware-Router.git
+Set-Location Sun-Glare-Aware-Router
+py -3 -m venv .venv
 .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
 ```
 
-Linux/macOS bash:
+Linux:
 
 ```bash
+git clone https://github.com/DOKOS-TAYOS/Sun-Glare-Aware-Router.git
+cd Sun-Glare-Aware-Router
+python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
 ```
 
-3. Install the app with development dependencies:
+### Run locally
+
+From the repository root, start Streamlit:
+
+```text
+python -m streamlit run app.py
+```
+
+Stop the local server with `Ctrl+C` in that terminal.
+
+### First demonstration
+
+For a non-personal example, search for **Rotterdam Centraal** as the origin and
+**Delft Station** as the destination, confirm the map points, choose a date,
+time, and `Europe/Amsterdam`, then select **Generate routes**. The comparison
+shows the provider's candidate routes, the suggested route, estimated glare
+score, high-risk time and distance, and the peak-risk segment. The score is a
+relative output of this project's heuristic, not a probability or a validated
+measure of collision risk; a lower score only means a lower estimated glare
+penalty under this model.
+
+The default geocoder and router make network requests to public Nominatim and
+OSRM-compatible services. Their availability, coverage, response, rate limits,
+and terms are outside this repository's control; the public OSRM endpoint is a
+demo service and may return only one route. Map tiles also depend on an external
+provider and its usage policy. For local checks that must not contact those
+services, run the provider tests, which use simulated responses:
+
+```powershell
+python -m pytest tests/test_providers.py tests/test_scoring.py
+```
 
 ```bash
-python -m pip install -e .[dev]
+python -m pytest tests/test_providers.py tests/test_scoring.py
 ```
 
-4. Optional: copy `.env.example` to `.env` if you want to override provider settings locally.
-
-`src/config.py` loads `.env` automatically when the app runs from the repository root.
-
-## Run Locally
-
-```bash
-streamlit run app.py
-```
-
-Run the command from the repository root.
-
-By default, the app opens with a demo trip from Madrid to Burgos at `09:00` in `Europe/Madrid`, which makes it easy to test the workflow immediately.
+These tests verify parsing and scoring behavior with fixtures; they do not
+verify the live providers' current availability.
 
 ## Configuration
 
@@ -199,7 +220,9 @@ Examples:
 
 ## Streamlit Community Cloud Deployment
 
-The repository already includes the files Streamlit Community Cloud usually expects:
+The steps below describe a possible deployment path; they do not assert that a hosted app is live or available.
+
+The repository includes the files Streamlit Community Cloud usually expects:
 
 - `app.py` at the repository root,
 - `requirements.txt` at the repository root,
